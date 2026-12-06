@@ -9,3 +9,11 @@
 | L4-D05 | Lab 4 lives in the `auto-monitor` fork, branch `module2-sso`, under `lab4/` and `docs/lab4/` | Same repo and branch as Labs 2–3 |
 | L4-D06 | Separate cluster from the CYB 319 `csbc-lab` cluster; every command uses `--context kind-conote-zt` | Avoid applying Lab 4 objects to the wrong cluster |
 | L4-D07 | While working on Lab 4, stop the Prowler (CYB 319) and Co-Note app containers; keep Keycloak + LDAP running | Only ~7 GB RAM was free; Keycloak is needed for real tokens in M2 |
+| L4-D08 | OPA runs with `--ignore=.*` | A ConfigMap mount includes hidden `..data` copies of each file; OPA loaded the policy more than once and crash-looped. Adding the flag fixed it |
+| L4-D09 | Gateway policy `conote.gateway` reuses `conote.authz` (coarse at edge, owner check in documents PEP) | The gateway cannot know a note's owner; one source of truth for rules |
+| L4-D10 | Services verify JWTs against the realm JWKS exported into a ConfigMap | No pod→Keycloak traffic or in-cluster TLS trust needed; keeps M3 egress strict. Limitation: re-export after key rotation |
+| L4-D11 | user.id = preferred_username; role = admin if realm role `conote-admin`; mfa = amr contains otp/hwk | Maps Keycloak claims to the handout's OPA input |
+| L4-D12 | Test tokens: lab-only client `conote-lab4-cli` (password grant → amr pwd, no MFA) + Postman browser login for the MFA admin token | Scriptable tests; MFA token comes from the real Lab 3 MFA flow |
+| L4-D13 | alice = student01, bob = teacher02, admin = student01 (Windows Hello) | Users that can log in today; student01 has a working passkey |
+| L4-D14 | PEP OPA timeout = 2000 ms (env `OPA_TIMEOUT_MS`), full service DNS names | Measured 1368 ms for the first OPA call from the gateway (DNS search on kind/WSL) vs handout's 500 ms → false 503s. Still fail-closed: no answer in time = 503 |
+| L4-D15 | AMR references on the ACTIVE steps of CoNote-MFA-Browser (pwd / hwk on CoNote 2nd factor WebAuthn / otp), max age 36000 s; end user sessions before taking an MFA token | Disabled duplicate steps never run; SSO cookie reuse produced `amr: []`. Fresh login now gives `amr: ["pwd","hwk"]` |

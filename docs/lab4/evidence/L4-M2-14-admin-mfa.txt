@@ -1,0 +1,25 @@
+# L4-M2-14 MFA admin (2026-12-06T13:30:33+01:00)
+{
+ "iss": "https://keycloak.conote.local:8543/realms/conote",
+ "aud": [
+  "conote-api",
+  "account"
+ ],
+ "azp": "conote-postman",
+ "preferred_username": "student01",
+ "realm_access": {
+  "roles": [
+   "conote-admin",
+   "offline_access",
+   "default-roles-conote",
+   "uma_authorization"
+  ]
+ },
+ "amr": [
+  "pwd",
+  "hwk"
+ ],
+ "exp": 1796560394
+}
+/admin/users   [{"username":"student01"},{"username":"teacher02"}]  HTTP 200
+/admin/audit   {"note":"audit trail = OPA decision logs + pep_decision logs"}  HTTP 200

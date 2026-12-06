@@ -1,0 +1,43 @@
+# Lab 4 M2 end-to-end tests (2026-12-06T13:15:58+01:00)
+
+## Authentication (before any policy)
+No token                                  -> expect 401        HTTP 401  {"error":"missing_token"}
+Garbage token                             -> expect 401        HTTP 401  {"error":"invalid_token"}
+
+## Setup: each user creates one note
+alice (student01) creates a note          -> expect 201        HTTP 201  {"id":"doc-54b5bfc9","owner":"student01"}
+bob (teacher02) creates a note            -> expect 201        HTTP 201  {"id":"doc-420afb5d","owner":"teacher02"}
+DOC_A=doc-54b5bfc9 (owner student01)   DOC_B=doc-420afb5d (owner teacher02)
+
+## T1 - owner on own note
+T1 alice reads her note                   -> expect 200        HTTP 200  {"id":"doc-54b5bfc9","owner":"student01","title":"alice note","body":"v1","updated_at":"2026-12-06T12:16:00.782Z"}
+T1 alice updates her note                 -> expect 200        HTTP 200  {"id":"doc-54b5bfc9","updated":true}
+
+## T2 / T5 - someone else's note (passes gateway, denied by documents PEP)
+T2 alice updates bob's note               -> expect 403        HTTP 403  {"error":"forbidden"}
+T2 alice deletes bob's note               -> expect 403        HTTP 403  {"error":"forbidden"}
+T2 bob reads alice's note                 -> expect 403        HTTP 403  {"error":"forbidden"}
+Unknown note                              -> expect 404        HTTP 404  {"error":"not_found"}
+
+## T3 - admin operations
+T3 student01 (conote-admin, NO MFA) list  -> expect 403        HTTP 403  {"error":"forbidden"}
+   teacher02 (not admin) list users       -> expect 403        HTTP 403  {"error":"forbidden"}
+   student01 (conote-admin + MFA) list    -> expect 200        HTTP 403  {"error":"forbidden"}
+   student01 (conote-admin + MFA) audit   -> expect 200        HTTP 403  {"error":"forbidden"}
+
+## T5 proof - a denied request never reaches the operation
+-- documents: every EXECUTED line (bob's note doc-420afb5d must NOT appear in UPDATE/DELETE):
+{"ts":"2026-12-06T12:16:01.034Z","svc":"documents","event":"CREATE EXECUTED","id":"doc-54b5bfc9","by":"student01"}
+{"ts":"2026-12-06T12:16:01.306Z","svc":"documents","event":"CREATE EXECUTED","id":"doc-420afb5d","by":"teacher02"}
+{"ts":"2026-12-06T12:16:02.154Z","svc":"documents","event":"READ EXECUTED","id":"doc-54b5bfc9","by":"student01"}
+{"ts":"2026-12-06T12:16:02.283Z","svc":"documents","event":"UPDATE EXECUTED","id":"doc-54b5bfc9","by":"student01"}
+-- count of UPDATE/DELETE EXECUTED on doc-420afb5d (expect 0):
+0
+-- documents PEP decisions on doc-420afb5d:
+student01 update allow= False ['not_owner']
+student01 delete allow= False ['not_owner']
+-- gateway PEP decisions on admin routes:
+student01 list_users mfa= False allow= False ['admin_requires_mfa']
+teacher02 list_users mfa= False allow= False ['admin_requires_admin_role', 'admin_requires_mfa']
+student01 list_users mfa= False allow= False ['admin_requires_mfa']
+student01 audit_read mfa= False allow= False ['admin_requires_mfa']
