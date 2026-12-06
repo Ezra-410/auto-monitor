@@ -1,0 +1,141 @@
+# Lab 4 M3 - Co-Note micro-segmentation (Kubernetes NetworkPolicies, enforced by Calico)
+# Principle: default-deny (ingress + egress) in every zone, then allow only the flows in the
+# communication matrix. DNS is allowed to CoreDNS only.
+#
+#   outside ──8080──► api-gateway ──8080──► documents / admin ──5432──► db
+#                         │                       │
+#                         └────────8181───────► opa ◄──8181──┘
+
+# =====================================================================
+# Zone: gateway (conote-gateway)
+# =====================================================================
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny, namespace: conote-gateway }
+spec: { podSelector: {}, policyTypes: [Ingress, Egress] }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-dns, namespace: conote-gateway }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+      podSelector: { matchLabels: { k8s-app: kube-dns } }
+    ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]
+---
+# The ONLY public entry point: anyone may open a connection to the gateway on 8080
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: gateway-public-ingress, namespace: conote-gateway }
+spec:
+  podSelector: { matchLabels: { app: api-gateway } }
+  policyTypes: [Ingress]
+  ingress:
+  - ports: [{ protocol: TCP, port: 8080 }]
+---
+# Gateway may call documents/admin (8080) and OPA (8181) - nothing else (not the db)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: gateway-egress-to-app, namespace: conote-gateway }
+spec:
+  podSelector: { matchLabels: { app: api-gateway } }
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { zone: app } }
+      podSelector: { matchExpressions: [{ key: app, operator: In, values: [documents, admin] }] }
+    ports: [{ protocol: TCP, port: 8080 }]
+  - to:
+    - namespaceSelector: { matchLabels: { zone: app } }
+      podSelector: { matchLabels: { app: opa } }
+    ports: [{ protocol: TCP, port: 8181 }]
+
+# =====================================================================
+# Zone: app (conote-app)
+# =====================================================================
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny, namespace: conote-app }
+spec: { podSelector: {}, policyTypes: [Ingress, Egress] }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-dns, namespace: conote-app }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+      podSelector: { matchLabels: { k8s-app: kube-dns } }
+    ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]
+---
+# documents/admin accept connections ONLY from the api-gateway pods
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: services-from-gateway, namespace: conote-app }
+spec:
+  podSelector: { matchExpressions: [{ key: app, operator: In, values: [documents, admin] }] }
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector: { matchLabels: { zone: gateway } }
+      podSelector: { matchLabels: { app: api-gateway } }
+    ports: [{ protocol: TCP, port: 8080 }]
+---
+# OPA accepts queries from the three PEPs only (gateway + documents + admin)
+# (fixes the handout: its rule only let the gateway zone reach OPA)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: opa-from-peps, namespace: conote-app }
+spec:
+  podSelector: { matchLabels: { app: opa } }
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector: { matchLabels: { zone: gateway } }
+      podSelector: { matchLabels: { app: api-gateway } }
+    - podSelector: { matchExpressions: [{ key: app, operator: In, values: [documents, admin] }] }
+    ports: [{ protocol: TCP, port: 8181 }]
+---
+# documents/admin may call OPA (8181) and the db (5432) - nothing else (no lateral moves)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: app-egress, namespace: conote-app }
+spec:
+  podSelector: { matchExpressions: [{ key: app, operator: In, values: [documents, admin] }] }
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - podSelector: { matchLabels: { app: opa } }
+    ports: [{ protocol: TCP, port: 8181 }]
+  - to:
+    - namespaceSelector: { matchLabels: { zone: data } }
+      podSelector: { matchLabels: { app: db } }
+    ports: [{ protocol: TCP, port: 5432 }]
+
+# =====================================================================
+# Zone: data (conote-data) - no egress at all
+# =====================================================================
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: default-deny, namespace: conote-data }
+spec: { podSelector: {}, policyTypes: [Ingress, Egress] }
+---
+# db accepts connections ONLY from documents/admin in the app zone
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: db-from-app, namespace: conote-data }
+spec:
+  podSelector: { matchLabels: { app: db } }
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    - namespaceSelector: { matchLabels: { zone: app } }
+      podSelector: { matchExpressions: [{ key: app, operator: In, values: [documents, admin] }] }
+    ports: [{ protocol: TCP, port: 5432 }]

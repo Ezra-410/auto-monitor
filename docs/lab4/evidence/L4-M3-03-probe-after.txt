@@ -1,0 +1,18 @@
+# Lab 4 M3 network probe - 2026-12-06T13:40:29+01:00   AFTER NetworkPolicies
+ID   FROM -> TO                                   RESULT                   EXPECTED(after M3)
+N1   api-gateway -> documents:8080                OPEN                     OPEN    
+N2   api-gateway -> admin:8080                    OPEN                     OPEN    
+N3   api-gateway -> opa:8181                      OPEN                     OPEN    
+N4   api-gateway -> db:5432            (T8)       BLOCKED(timeout)         BLOCKED 
+N5   documents -> opa:8181                        OPEN                     OPEN    
+N6   documents -> db:5432                         OPEN                     OPEN    
+N7   admin -> opa:8181                            OPEN                     OPEN    
+N8   admin -> db:5432                             OPEN                     OPEN    
+N9   documents -> admin:8080   (lateral)          BLOCKED(timeout)         BLOCKED 
+N10  documents -> api-gateway:8080 (reverse)      BLOCKED(timeout)         BLOCKED 
+N11  attacker pod in conote-app -> db   (T9)      BLOCKED(timeout)         BLOCKED 
+N12  attacker pod in conote-app -> documents      BLOCKED(timeout)         BLOCKED 
+N13  attacker pod in conote-app -> opa            BLOCKED(timeout)         BLOCKED 
+N14  attacker pod in default ns -> db             BLOCKED(timeout)         BLOCKED 
+N15  attacker pod in default ns -> documents      BLOCKED(timeout)         BLOCKED 
+N16  attacker pod in default ns -> api-gateway (public entry) OPEN                     OPEN    

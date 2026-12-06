@@ -1,0 +1,11 @@
+conote-app       allow-dns                <none>                     1s
+conote-app       app-egress               app in (admin,documents)   0s
+conote-app       default-deny             <none>                     1s
+conote-app       opa-from-peps            app=opa                    1s
+conote-app       services-from-gateway    app in (admin,documents)   1s
+conote-data      db-from-app              app=db                     0s
+conote-data      default-deny             <none>                     0s
+conote-gateway   allow-dns                <none>                     1s
+conote-gateway   default-deny             <none>                     2s
+conote-gateway   gateway-egress-to-app    app=api-gateway            1s
+conote-gateway   gateway-public-ingress   app=api-gateway            1s
