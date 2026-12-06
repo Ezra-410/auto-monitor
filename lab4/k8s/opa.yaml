@@ -6,7 +6,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: { name: opa, namespace: conote-app, labels: { app: opa } }
 spec:
-  replicas: 2                                   # no single point of failure
+  replicas: 2
   selector: { matchLabels: { app: opa } }
   template:
     metadata: { labels: { app: opa } }
@@ -14,13 +14,14 @@ spec:
       serviceAccountName: opa
       containers:
       - name: opa
-        image: openpolicyagent/opa:1.23.0       # pinned (same as local opa)
+        image: openpolicyagent/opa:1.23.0
         args:
         - "run"
         - "--server"
-        - "--addr=0.0.0.0:8181"                 # OPA 1.x defaults to localhost only
+        - "--addr=0.0.0.0:8181"
         - "--log-level=info"
-        - "--set=decision_logs.console=true"    # every decision appears in logs
+        - "--set=decision_logs.console=true"
+        - "--ignore=.*"
         - "/policies"
         ports: [{ name: http, containerPort: 8181 }]
         readinessProbe: { httpGet: { path: /health, port: 8181 }, initialDelaySeconds: 3, periodSeconds: 5 }

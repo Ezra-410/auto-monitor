@@ -1,12 +1,17 @@
-# L4-M1-03 OPA API decisions (2026-12-06T01:14:43+01:00)
+# L4-M1-03 OPA API decisions (2026-12-06T01:34:59+01:00)
 
 ## ALLOW (T1): alice updates her own document  -> expect true
+{"decision_id":"048c2eb3-0143-4888-8827-6689fe7ca106","result":true}
 
 ## DENY (T2): alice updates bob's document  -> expect false
+{"decision_id":"0865248f-636e-46b1-9f14-6d7a146c0995","result":false}
 
 ## DENY (T3): admin without MFA  -> expect false + admin_requires_mfa
+{"decision_id":"55cdd178-88dc-47f1-83be-b45929084222","result":{"allow":false,"reasons":["admin_requires_mfa"]}}
 
 ## ALLOW: admin with MFA  -> expect true
+{"decision_id":"1265da34-fa3b-4769-a6f8-47ab17a60e56","result":{"allow":true,"reasons":[]}}
 
 ## DENY (T4): no user  -> expect false + missing_or_invalid_attributes
+{"decision_id":"3d18a813-0482-4fd9-9275-0c8a7c98a799","result":{"allow":false,"reasons":["missing_or_invalid_attributes"]}}
 
