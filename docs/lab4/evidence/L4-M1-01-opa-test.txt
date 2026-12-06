@@ -1,0 +1,42 @@
+lab4/tests/authz_test.rego:58:
+data.conote.authz_test.test_reason_admin_role: PASS (2.06523ms)
+lab4/tests/authz_test.rego:17:
+data.conote.authz_test.test_owner_can_read: PASS (938.79µs)
+lab4/tests/authz_test.rego:38:
+data.conote.authz_test.test_unauthenticated_denied: PASS (492.75µs)
+lab4/tests/authz_test.rego:27:
+data.conote.authz_test.test_other_cannot_delete: PASS (983.34µs)
+lab4/tests/authz_test.rego:52:
+data.conote.authz_test.test_reason_not_owner: PASS (724.86µs)
+lab4/tests/authz_test.rego:29:
+data.conote.authz_test.test_any_user_can_create: PASS (690.84µs)
+lab4/tests/authz_test.rego:54:
+data.conote.authz_test.test_reason_missing_attrs: PASS (284.31µs)
+lab4/tests/authz_test.rego:19:
+data.conote.authz_test.test_owner_can_update: PASS (697.23µs)
+lab4/tests/authz_test.rego:31:
+data.conote.authz_test.test_unknown_action_denied: PASS (745.92µs)
+lab4/tests/authz_test.rego:56:
+data.conote.authz_test.test_reason_admin_mfa: PASS (1.01772ms)
+lab4/tests/authz_test.rego:34:
+data.conote.authz_test.test_missing_user_denied: PASS (842.67µs)
+lab4/tests/authz_test.rego:41:
+data.conote.authz_test.test_admin_needs_mfa: PASS (4.473ms)
+lab4/tests/authz_test.rego:49:
+data.conote.authz_test.test_admin_unknown_action_denied: PASS (14.67279ms)
+lab4/tests/authz_test.rego:21:
+data.conote.authz_test.test_owner_can_delete: PASS (13.06683ms)
+lab4/tests/authz_test.rego:43:
+data.conote.authz_test.test_admin_without_context_denied: PASS (11.06181ms)
+lab4/tests/authz_test.rego:47:
+data.conote.authz_test.test_user_cannot_do_admin_even_with_mfa: PASS (549.99µs)
+lab4/tests/authz_test.rego:36:
+data.conote.authz_test.test_missing_role_denied: PASS (415.08µs)
+lab4/tests/authz_test.rego:45:
+data.conote.authz_test.test_admin_with_mfa_allowed: PASS (7.2909ms)
+lab4/tests/authz_test.rego:23:
+data.conote.authz_test.test_other_cannot_read: PASS (897.75µs)
+lab4/tests/authz_test.rego:25:
+data.conote.authz_test.test_other_cannot_update: PASS (740.88µs)
+--------------------------------------------------------------------------------
+PASS: 20/20

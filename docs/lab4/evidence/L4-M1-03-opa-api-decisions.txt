@@ -1,0 +1,12 @@
+# L4-M1-03 OPA API decisions (2026-12-06T01:14:43+01:00)
+
+## ALLOW (T1): alice updates her own document  -> expect true
+
+## DENY (T2): alice updates bob's document  -> expect false
+
+## DENY (T3): admin without MFA  -> expect false + admin_requires_mfa
+
+## ALLOW: admin with MFA  -> expect true
+
+## DENY (T4): no user  -> expect false + missing_or_invalid_attributes
+
