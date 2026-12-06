@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: db, namespace: conote-data }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: db-init, namespace: conote-data }
+data:
+  init.sql: |
+    CREATE TABLE IF NOT EXISTS documents (
+      id         TEXT PRIMARY KEY,
+      owner      TEXT NOT NULL,
+      title      TEXT NOT NULL,
+      body       TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: { name: db-data, namespace: conote-data }
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 1Gi } }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: db, namespace: conote-data, labels: { app: db } }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      serviceAccountName: db
+      containers:
+      - name: postgres
+        image: postgres:17-alpine
+        envFrom: [{ secretRef: { name: db-credentials } }]
+        env: [{ name: PGDATA, value: /var/lib/postgresql/data/pgdata }]
+        ports: [{ name: tcp-postgres, containerPort: 5432 }]
+        readinessProbe: { exec: { command: ["sh","-c","pg_isready -U conote -d conote"] }, initialDelaySeconds: 5, periodSeconds: 5 }
+        resources:
+          requests: { cpu: 50m, memory: 128Mi }
+          limits:   { cpu: 500m, memory: 512Mi }
+        volumeMounts:
+        - { name: data, mountPath: /var/lib/postgresql/data }
+        - { name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
+      volumes:
+      - name: data
+        persistentVolumeClaim: { claimName: db-data }
+      - name: init
+        configMap: { name: db-init }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: db, namespace: conote-data, labels: { app: db } }
+spec:
+  selector: { app: db }
+  ports: [{ name: tcp-postgres, port: 5432, targetPort: 5432 }]

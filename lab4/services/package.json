@@ -1,0 +1,11 @@
+{
+  "name": "conote-lab4-services",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "express": "^5.1.0",
+    "jose": "^6.0.0",
+    "pg": "^8.13.0"
+  }
+}

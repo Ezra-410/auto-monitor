@@ -1,0 +1,3 @@
+data.conote.authz_test.test_admin_without_context_denied: PASS (591.3µs)
+--------------------------------------------------------------------------------
+PASS: 27/27

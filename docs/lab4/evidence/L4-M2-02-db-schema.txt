@@ -1,0 +1,11 @@
+                        Table "public.documents"
+   Column   |           Type           | Collation | Nullable | Default  
+------------+--------------------------+-----------+----------+----------
+ id         | text                     |           | not null | 
+ owner      | text                     |           | not null | 
+ title      | text                     |           | not null | 
+ body       | text                     |           | not null | ''::text
+ updated_at | timestamp with time zone |           | not null | now()
+Indexes:
+    "documents_pkey" PRIMARY KEY, btree (id)
+
