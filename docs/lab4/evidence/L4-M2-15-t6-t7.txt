@@ -1,0 +1,43 @@
+# Lab 4 M2 - T6 / T7 (2026-12-06T13:32:45+01:00)   DOC_A=doc-54b5bfc9 (student01)  DOC_B=doc-420afb5d (teacher02)
+
+## Baseline (OPA up): alice updates her own note -> expect 200
+  HTTP 200
+
+## T6 - OPA scaled to 0 replicas
+deployment.apps/opa scaled
+NAME   READY   UP-TO-DATE   AVAILABLE   AGE
+opa    0/0     0            0           12h
+T6 alice updates her OWN note (normally allowed)   -> expect 503
+  HTTP 503
+T6 alice reads her OWN note                        -> expect 503
+  HTTP 503
+-- gateway pep_error (fail-closed) lines:
+{"ts":"2026-12-06T12:32:52.914Z","svc":"api-gateway","event":"pep_error","pep":"api-gateway","stage":"opa_call","err":"TypeError","opa_ms":79}
+{"ts":"2026-12-06T12:32:52.930Z","svc":"api-gateway","event":"pep_error","pep":"api-gateway","stage":"opa_call","err":"TypeError","opa_ms":4}
+-- UPDATE EXECUTED while OPA was down (expect 0):
+0
+
+## Restore OPA (2 replicas)
+deployment.apps/opa scaled
+Waiting for deployment "opa" rollout to finish: 0 out of 2 new replicas have been updated...
+Waiting for deployment "opa" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "opa" rollout to finish: 1 of 2 updated replicas are available...
+deployment "opa" successfully rolled out
+After restore: alice updates her own note          -> expect 200
+  HTTP 200
+
+## T7 - bypass the gateway: call documents DIRECTLY from a pod inside the cluster
+T7a no token, direct GET bob's note                -> expect 401
+{"error":"missing_token"}  HTTP 401
+T7b alice's real token, direct PUT on bob's note   -> expect 403 (documents PEP asks OPA)
+{"error":"forbidden"}  HTTP 403
+T7c forged unsigned token (alg=none, claims teacher02) -> expect 401
+{"error":"invalid_token"}  HTTP 401
+
+## T7 proof
+-- UPDATE EXECUTED on bob's note doc-420afb5d in the last 10 min (expect 0):
+0
+-- documents PEP decisions on doc-420afb5d (direct calls):
+{"ts":"2026-12-06T12:33:55.676Z","svc":"documents","event":"pep_decision","pep":"documents","policy":"conote/authz/decision","user":"student01","role":"admin","mfa":false,"action":"update","resource":{"type":"document","id":"doc-4
+-- documents authentication failures (no token / forged):
+{"ts":"2026-12-06T12:34:05.599Z","svc":"documents","event":"authn_failed","reason":"ERR_JOSE_NOT_SUPPORTED"}

@@ -1,0 +1,132 @@
+# ---------- gateway zone ----------
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: api-gateway, namespace: conote-gateway }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: api-gateway, namespace: conote-gateway, labels: { app: api-gateway } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: api-gateway } }
+  template:
+    metadata: { labels: { app: api-gateway } }
+    spec:
+      serviceAccountName: api-gateway
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.2
+        imagePullPolicy: IfNotPresent
+        command: ["node", "src/gateway.mjs"]
+        env:
+        - { name: SERVICE_NAME,  value: api-gateway }
+        - { name: OIDC_ISSUER,   value: "https://keycloak.conote.local:8543/realms/conote" }
+        - { name: OIDC_AUDIENCE, value: conote-api }
+        - { name: OPA_URL,       value: "http://opa.conote-app.svc.cluster.local:8181/v1/data" }
+        - { name: OPA_TIMEOUT_MS, value: "2000" }
+        - { name: DOCUMENTS_URL, value: "http://documents.conote-app.svc.cluster.local:8080" }
+        - { name: ADMIN_URL,     value: "http://admin.conote-app.svc.cluster.local:8080" }
+        - { name: JWKS_FILE,     value: /etc/conote/jwks.json }
+        ports: [{ name: http, containerPort: 8080 }]
+        readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 3, periodSeconds: 5 }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { cpu: 300m, memory: 192Mi } }
+        volumeMounts: [{ name: jwks, mountPath: /etc/conote, readOnly: true }]
+      volumes: [{ name: jwks, configMap: { name: keycloak-jwks } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: api-gateway, namespace: conote-gateway, labels: { app: api-gateway } }
+spec:
+  type: NodePort                       # only entry point; kind maps 30080 -> 127.0.0.1:8088
+  selector: { app: api-gateway }
+  ports: [{ name: http, port: 8080, targetPort: 8080, nodePort: 30080 }]
+# ---------- app zone: documents ----------
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: documents, namespace: conote-app }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: documents, namespace: conote-app, labels: { app: documents } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: documents } }
+  template:
+    metadata: { labels: { app: documents } }
+    spec:
+      serviceAccountName: documents
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.2
+        imagePullPolicy: IfNotPresent
+        command: ["node", "src/documents.mjs"]
+        envFrom: [{ secretRef: { name: db-credentials } }]
+        env:
+        - { name: SERVICE_NAME,  value: documents }
+        - { name: OIDC_ISSUER,   value: "https://keycloak.conote.local:8543/realms/conote" }
+        - { name: OIDC_AUDIENCE, value: conote-api }
+        - { name: OPA_URL,       value: "http://opa.conote-app.svc.cluster.local:8181/v1/data" }
+        - { name: OPA_TIMEOUT_MS, value: "2000" }
+        - { name: PGHOST,        value: db.conote-data.svc.cluster.local }
+        - { name: JWKS_FILE,     value: /etc/conote/jwks.json }
+        ports: [{ name: http, containerPort: 8080 }]
+        readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 3, periodSeconds: 5 }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { cpu: 300m, memory: 192Mi } }
+        volumeMounts: [{ name: jwks, mountPath: /etc/conote, readOnly: true }]
+      volumes: [{ name: jwks, configMap: { name: keycloak-jwks } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: documents, namespace: conote-app, labels: { app: documents } }
+spec:
+  selector: { app: documents }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
+# ---------- app zone: admin ----------
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: admin, namespace: conote-app }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: admin, namespace: conote-app, labels: { app: admin } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: admin } }
+  template:
+    metadata: { labels: { app: admin } }
+    spec:
+      serviceAccountName: admin
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.2
+        imagePullPolicy: IfNotPresent
+        command: ["node", "src/admin.mjs"]
+        envFrom: [{ secretRef: { name: db-credentials } }]
+        env:
+        - { name: SERVICE_NAME,  value: admin }
+        - { name: OIDC_ISSUER,   value: "https://keycloak.conote.local:8543/realms/conote" }
+        - { name: OIDC_AUDIENCE, value: conote-api }
+        - { name: OPA_URL,       value: "http://opa.conote-app.svc.cluster.local:8181/v1/data" }
+        - { name: OPA_TIMEOUT_MS, value: "2000" }
+        - { name: PGHOST,        value: db.conote-data.svc.cluster.local }
+        - { name: JWKS_FILE,     value: /etc/conote/jwks.json }
+        ports: [{ name: http, containerPort: 8080 }]
+        readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 3, periodSeconds: 5 }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 25m, memory: 64Mi }, limits: { cpu: 300m, memory: 192Mi } }
+        volumeMounts: [{ name: jwks, mountPath: /etc/conote, readOnly: true }]
+      volumes: [{ name: jwks, configMap: { name: keycloak-jwks } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: admin, namespace: conote-app, labels: { app: admin } }
+spec:
+  selector: { app: admin }
+  ports: [{ name: http, port: 8080, targetPort: 8080 }]
