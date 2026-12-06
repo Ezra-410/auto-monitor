@@ -1,0 +1,50 @@
+# Lab 4 M4 - Istio sidecars must reach istiod (xDS config + certificate signing) on 15012.
+# Applied in every zone, because each zone is default-deny on egress.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-istiod, namespace: conote-gateway }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: istio-system } }
+      podSelector: { matchLabels: { app: istiod } }
+    ports: [{ protocol: TCP, port: 15012 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-istiod, namespace: conote-app }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: istio-system } }
+      podSelector: { matchLabels: { app: istiod } }
+    ports: [{ protocol: TCP, port: 15012 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-istiod, namespace: conote-data }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: istio-system } }
+      podSelector: { matchLabels: { app: istiod } }
+    ports: [{ protocol: TCP, port: 15012 }]
+---
+# With a sidecar, the db pod must resolve istiod -> DNS to CoreDNS only (Postgres itself still has no egress)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: allow-dns, namespace: conote-data }
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+  - to:
+    - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+      podSelector: { matchLabels: { k8s-app: kube-dns } }
+    ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]

@@ -1,0 +1,3 @@
+RESOURCE NAME     TYPE           STATUS     VALID CERT     SERIAL NUMBER                        NOT AFTER                NOT BEFORE
+default           Cert Chain     ACTIVE     true           5ac943eb5d60bdadc2b47d816f995cfc     2026-12-07T12:55:35Z     2026-12-06T12:53:35Z
+ROOTCA            CA             ACTIVE     true           08cd8a1aa44671417a2d73e6d18375d9     2036-12-03T12:48:59Z     2026-12-06T12:48:59Z

@@ -1,0 +1,13 @@
+Pod: documents-578f977fcd-p4cqv
+   Pod Revision: default
+   Pod Ports: 8080 (app)
+--------------------
+Service: documents
+   Port: http 8080/HTTP targets pod port 8080
+RBAC policies: ns[conote-app]-policy[documents-from-gateway]-rule[0]
+--------------------
+Effective PeerAuthentication:
+   Workload mTLS mode: STRICT
+Applied PeerAuthentication:
+   default.istio-system
+Skipping Gateway information (no ingress gateway pods)

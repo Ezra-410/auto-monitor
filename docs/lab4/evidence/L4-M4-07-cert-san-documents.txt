@@ -1,0 +1,7 @@
+subject=
+issuer=O = cluster.local
+notBefore=Dec  6 12:53:35 2026 GMT
+notAfter=Dec  7 12:55:35 2026 GMT
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/conote-app/sa/documents
+

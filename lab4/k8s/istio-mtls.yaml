@@ -1,0 +1,21 @@
+# Lab 4 M4 - mutual TLS
+# 1) Mesh-wide STRICT: every sidecar refuses plaintext. A caller must present an Istio
+#    certificate (SPIFFE identity spiffe://cluster.local/ns/<ns>/sa/<serviceaccount>).
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: default, namespace: istio-system }
+spec:
+  mtls: { mode: STRICT }
+---
+# 2) ONE exception: the public entry port of the api-gateway.
+#    Browsers/Postman/curl on the laptop have no mesh certificate. In production this port
+#    sits behind an ingress that terminates TLS; here the gateway itself authenticates every
+#    request with the Keycloak JWT (PEP #1). All other gateway ports stay STRICT.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata: { name: api-gateway-public-port, namespace: conote-gateway }
+spec:
+  selector: { matchLabels: { app: api-gateway } }
+  mtls: { mode: STRICT }
+  portLevelMtls:
+    8080: { mode: PERMISSIVE }

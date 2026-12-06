@@ -1,0 +1,67 @@
+# Lab 4 M4 - identity-based authorization (who may CALL whom), enforced by the sidecars.
+# mTLS proves WHO is calling; these AuthorizationPolicies state WHO IS ALLOWED.
+# An ALLOW policy on a workload means: everything not matched is denied (403 "RBAC: access denied"
+# for HTTP, connection closed for TCP).
+#
+#   api-gateway ──► documents, admin, opa
+#   documents   ──► opa, db
+#   admin       ──► opa, db
+
+# documents: only the api-gateway identity
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: documents-from-gateway, namespace: conote-app }
+spec:
+  selector: { matchLabels: { app: documents } }
+  action: ALLOW
+  rules:
+  - from:
+    - source: { principals: ["cluster.local/ns/conote-gateway/sa/api-gateway"] }
+    to:
+    - operation: { ports: ["8080"] }
+---
+# admin: only the api-gateway identity
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: admin-from-gateway, namespace: conote-app }
+spec:
+  selector: { matchLabels: { app: admin } }
+  action: ALLOW
+  rules:
+  - from:
+    - source: { principals: ["cluster.local/ns/conote-gateway/sa/api-gateway"] }
+    to:
+    - operation: { ports: ["8080"] }
+---
+# opa: only the three PEPs
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: opa-from-peps, namespace: conote-app }
+spec:
+  selector: { matchLabels: { app: opa } }
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/conote-gateway/sa/api-gateway"
+        - "cluster.local/ns/conote-app/sa/documents"
+        - "cluster.local/ns/conote-app/sa/admin"
+    to:
+    - operation: { ports: ["8181"] }
+---
+# db: only documents and admin (handout section 7.4)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata: { name: db-allow-app-only, namespace: conote-data }
+spec:
+  selector: { matchLabels: { app: db } }
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/conote-app/sa/documents"
+        - "cluster.local/ns/conote-app/sa/admin"
+    to:
+    - operation: { ports: ["5432"] }
