@@ -1,0 +1,18 @@
+# L4-M0-01 Cluster + Calico + zones  (2026-12-06T01:01:24+01:00)
+## context
+kind-conote-zt
+## nodes
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+conote-zt-control-plane   Ready    control-plane   11m   v1.37.0   172.24.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+## calico
+NAME                READY   STATUS    RESTARTS   AGE    IP           NODE                      NOMINATED NODE   READINESS GATES
+calico-node-mmkzh   1/1     Running   0          9m9s   172.24.0.2   conote-zt-control-plane   <none>           <none>
+NAME                                       READY   STATUS    RESTARTS   AGE
+calico-kube-controllers-79d7bcf7fd-hpzrx   1/1     Running   0          9m8s
+## calico version
+v3.33.1
+## zones
+NAME                 STATUS   AGE   ZONE
+conote-app           Active   8s    app
+conote-data          Active   7s    data
+conote-gateway       Active   11s   gateway
