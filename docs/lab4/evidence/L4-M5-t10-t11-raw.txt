@@ -1,0 +1,41 @@
+# Lab 4 M4 - T10 / T11 (2026-12-06T14:22:48+01:00)
+
+## Setup (temporary): rogue namespace (no sidecar), intruder pod (sidecar, sa/intruder), test-only network hole
+namespace/rogue created
+namespace/rogue labeled
+networkpolicy.networking.k8s.io/test-only-mtls-hole created
+networkpolicy.networking.k8s.io/test-only-intruder-egress created
+serviceaccount/intruder created
+pod/rogue created
+pod/intruder created
+pod/rogue condition met
+pod/intruder condition met
+NAME    READY   STATUS    RESTARTS   AGE
+rogue   1/1     Running   0          23s
+NAME       READY   STATUS    RESTARTS   AGE
+intruder   2/2     Running   0          21s
+-- intruder's mesh identity (it HAS a valid certificate):
+X509v3 Subject Alternative Name: critical
+    URI:spiffe://cluster.local/ns/conote-app/sa/intruder
+
+## T10 - client WITHOUT certificate (rogue, no sidecar) -> documents:8080   expect: connection reset, HTTP 000
+curl: (56) Recv failure: Connection reset by peer
+command terminated with exit code 56
+
+## T10 control - same rogue pod -> public gateway port 8080 (PERMISSIVE exception)   expect: 200
+{"ok":true}  HTTP 200
+
+## T11 - client WITH valid cert but unlisted identity (sa/intruder) -> documents   expect: 403 RBAC: access denied
+RBAC: access denied  HTTP 403
+
+## T11 control - allowed identity (sa/api-gateway) -> documents   expect: 200
+{"ok":true}  HTTP 200
+
+## Cleanup - remove everything labelled purpose=lab4-T10-T11
+networkpolicy.networking.k8s.io "test-only-intruder-egress" deleted from conote-app namespace
+networkpolicy.networking.k8s.io "test-only-mtls-hole" deleted from conote-app namespace
+pod "intruder" deleted from conote-app namespace
+serviceaccount "intruder" deleted from conote-app namespace
+namespace "rogue" deleted
+-- remaining test-only policies (expect none):
+No resources found

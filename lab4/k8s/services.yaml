@@ -16,7 +16,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
       containers:
       - name: app
-        image: conote-lab4:0.2
+        image: conote-lab4:0.3
         imagePullPolicy: IfNotPresent
         command: ["node", "src/gateway.mjs"]
         env:
@@ -27,6 +27,7 @@ spec:
         - { name: OPA_TIMEOUT_MS, value: "2000" }
         - { name: DOCUMENTS_URL, value: "http://documents.conote-app.svc.cluster.local:8080" }
         - { name: ADMIN_URL,     value: "http://admin.conote-app.svc.cluster.local:8080" }
+        - { name: UPSTREAM_TIMEOUT_MS, value: "6000" }
         - { name: JWKS_FILE,     value: /etc/conote/jwks.json }
         ports: [{ name: http, containerPort: 8080 }]
         readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 3, periodSeconds: 5 }
@@ -61,7 +62,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
       containers:
       - name: app
-        image: conote-lab4:0.2
+        image: conote-lab4:0.3
         imagePullPolicy: IfNotPresent
         command: ["node", "src/documents.mjs"]
         envFrom: [{ secretRef: { name: db-credentials } }]
@@ -105,7 +106,7 @@ spec:
       securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
       containers:
       - name: app
-        image: conote-lab4:0.2
+        image: conote-lab4:0.3
         imagePullPolicy: IfNotPresent
         command: ["node", "src/admin.mjs"]
         envFrom: [{ secretRef: { name: db-credentials } }]

@@ -1,0 +1,41 @@
+# Lab 4 M5 - validation T1..T12  (2026-12-06T14:21:13+01:00)
+
+## Setup: warm-up + one note per user (through the gateway)
+DOC_A=doc-d8cc8e4d (student01, HTTP 201)   DOC_B=doc-7633bc40 (teacher02, HTTP 201)
+
+## T1-T4  OPA (PDP) decisions - queried directly (port-forward, bypasses the PEPs)
+>> T1    OPA       owner updates own document                                 expected: true               observed: true                         [OK]
+>> T2    OPA       user updates someone else's document                       expected: false              observed: false                        [OK]
+>> T3    OPA       admin without MFA on admin operation                       expected: false              observed: false                        [OK]
+>> T4    OPA       input without user / without role                          expected: false              observed: false                        [OK]
+
+## T5  PEP - DENY through the gateway never reaches the operation
+>> T5    PEP       alice updates bob's note via gateway (403, log absent)     expected: 403/exec=0         observed: 403/exec=0                   [OK]
+
+## T6  PEP - fail-closed when OPA is down
+>> T6    PEP       OPA scaled to 0, owner updates own note (503, nothing run) expected: 503/exec=0         observed: 503/exec=0                   [OK]
+>> C1    control   after OPA restore, owner reads own note                    expected: 200                observed: 200                          [OK]
+
+## T7  bypass the gateway - direct call to the documents service
+>> T7    PEP+Net   attacker pod in app zone -> documents:8080 directly        expected: BLOCKED*           observed: BLOCKED(timeout)             [OK]
+
+## T8-T9  Network (L3/L4, raw TCP - Envoy bypassed)
+>> T8    Network   api-gateway -> db:5432                                     expected: BLOCKED*           observed: BLOCKED(timeout)             [OK]
+>> C2    control   documents -> db:5432 (allowed flow)                        expected: OPEN               observed: OPEN                         [OK]
+>> T9    Network   throwaway pod (default ns) -> db:5432                      expected: BLOCKED*           observed: BLOCKED(timeout)             [OK]
+
+## T10-T11  mTLS + identity (runs lab4/tests/t10-t11.sh: temporary test-only hole, removed after)
+>> T10   mTLS      client WITHOUT certificate -> documents (reset)            expected: 000                observed: 000                          [OK]
+>> T11   mTLS      valid cert, unlisted identity sa/intruder -> documents     expected: 403                observed: 403                          [OK]
+   T11 body: RBAC: access denied
+
+## T12  Combined - a compromised pod in the app zone tries the database and admin
+   a) compromised documents pod -> admin:8080 (lateral)       : BLOCKED(timeout)
+   b) attacker pod in app zone   -> db:5432                     : BLOCKED(timeout)
+   c) attacker pod in app zone   -> admin:8080                  : BLOCKED(timeout)
+   d) if the network were open (simulated in T10/T11): no cert -> reset; wrong identity -> 403 RBAC
+   e) compromised documents pod forges an OPA query (role=admin, mfa=true) -> OPA says: true   (see finding L4-F02)
+>> T12   Combined  compromised app-zone pod -> db and admin (blocked)         expected: a=BLOCKED b=BLOCKED c=BLOCKED observed: a=BLOCKED b=BLOCKED c=BLOCKED [OK]
+
+== Results table written to docs/lab4/evidence/L4-M5-results.md
+OK: 14   KO: 0

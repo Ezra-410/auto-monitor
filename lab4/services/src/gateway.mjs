@@ -7,6 +7,7 @@ import { log } from "./log.mjs";
 const P = "conote/gateway/decision";
 const DOCS = process.env.DOCUMENTS_URL || "http://documents.conote-app:8080";
 const ADMIN = process.env.ADMIN_URL || "http://admin.conote-app:8080";
+const UPSTREAM_TIMEOUT_MS = Number(process.env.UPSTREAM_TIMEOUT_MS || 6000); // > PEP OPA timeout + DB time (finding L4-F01)
 
 const app = express();
 app.use(express.json());
@@ -19,7 +20,7 @@ async function forward(base, req, res) {
       method: req.method,
       headers: { authorization: req.headers.authorization, "content-type": "application/json" },
       body: ["GET", "HEAD", "DELETE"].includes(req.method) ? undefined : JSON.stringify(req.body ?? {}),
-      signal: AbortSignal.timeout(3000),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     res.status(r.status).type("application/json").send(await r.text());
   } catch (e) {
