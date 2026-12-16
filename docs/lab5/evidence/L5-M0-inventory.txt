@@ -1,0 +1,43 @@
+# L5-M0 Environment inventory  (2026-12-16T20:09:22+01:00)
+## Host
+4
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       3.6Gi       6.1Gi       148Mi       6.3Gi        11Gi
+/dev/sdf       1007G   20G  937G   3% /
+## Tools
+kind v0.33.0 go1.26.7 linux/amd64
+Client Version: v1.37.4
+v3.22.2+g408a021
+client version: 1.32.1
+docker 29.7.2
+## Cluster
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+conote-zt-control-plane   Ready    control-plane   10d   v1.37.0   172.24.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+## Namespaces
+NAME                 STATUS   AGE     ZONE
+conote-app           Active   10d     app
+conote-data          Active   10d     data
+conote-gateway       Active   10d     gateway
+conote-monitoring    Active   2m50s   monitoring
+conote-security      Active   2m59s   security
+default              Active   10d     
+istio-system         Active   10d     
+kube-node-lease      Active   10d     
+kube-public          Active   10d     
+kube-system          Active   10d     
+local-path-storage   Active   10d     
+## Pods
+NAMESPACE            NAME                                              READY   STATUS    RESTARTS        AGE
+conote-app           admin-c45759b8b-dpbwt                             2/2     Running   8 (13m ago)     10d
+conote-app           documents-6d6cb9fb4f-9wgg2                        2/2     Running   8 (13m ago)     10d
+conote-app           opa-5f86fd8bf5-shkrp                              2/2     Running   83 (13m ago)    10d
+conote-app           opa-5f86fd8bf5-x2mdz                              2/2     Running   85 (13m ago)    10d
+conote-data          db-5ff5644d57-g5tbk                               2/2     Running   8 (13m ago)     10d
+conote-gateway       api-gateway-79d475c8bb-84x7h                      2/2     Running   8 (13m ago)     10d
+istio-system         istiod-56ffcdc889-knrvg                           1/1     Running   4 (13m ago)     10d
+kube-system          etcd-conote-zt-control-plane                      1/1     Running   2 (13m ago)     7d5h
+kube-system          kube-apiserver-conote-zt-control-plane            1/1     Running   34 (12m ago)    7d5h
+kube-system          kube-controller-manager-conote-zt-control-plane   1/1     Running   300 (84s ago)   10d
+kube-system          kube-scheduler-conote-zt-control-plane            1/1     Running   289 (13m ago)   10d
+## Keycloak
+200
