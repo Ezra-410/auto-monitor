@@ -1,0 +1,33 @@
+# L5-M1 Identity inventory evidence (2026-12-16T20:31:17+01:00)
+
+## Kubernetes service accounts (machine identities)
+[conote-gateway]
+   api-gateway
+[conote-app]
+   admin
+   documents
+   opa
+[conote-data]
+   db
+[conote-security]
+[conote-monitoring]
+
+## Istio AuthorizationPolicies (who may call whom)
+NAMESPACE     NAME                     ACTION   AGE
+conote-app    admin-from-gateway       ALLOW    10d
+conote-app    documents-from-gateway   ALLOW    10d
+conote-app    opa-from-peps            ALLOW    10d
+conote-data   db-allow-app-only        ALLOW    10d
+
+## Keycloak LDAP federation mode
+syncRegistrations:false, authType:simple, editMode:READ_ONLY, validatePasswordPolicy:false,
+
+## Keycloak users: realm roles | MFA credentials
+USER       | REALM ROLES                                                                 | CREDENTIALS
+admin01    | pam-eligible-secadmin,conote-user,pam-eligible-sysadmin                     | password
+student01  | pam-eligible-dba,conote-developer,conote-admin,pam-eligible-sysadmin        | otp webauthn password
+student02  | conote-user                                                                 | otp password
+support01  | conote-security-analyst                                                     | password
+teacher01  | pam-approver                                                                | otp password
+teacher02  | conote-developer                                                            | password
+testuser   | conote-user                                                                 | none
