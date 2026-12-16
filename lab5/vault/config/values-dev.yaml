@@ -1,0 +1,13 @@
+# Lab 5 - Vault DEV mode (laboratory only: in-memory, auto-unsealed, no TLS)
+injector:
+  enabled: false
+server:
+  dev:
+    enabled: true
+  resources:
+    requests: { memory: 128Mi, cpu: 100m }
+    limits:   { memory: 512Mi }
+  dataStorage:  { enabled: false }
+  auditStorage: { enabled: false }
+ui:
+  enabled: true

@@ -1,0 +1,27 @@
+
+---- T-a  JIT token for pam-dba, 15m (normal grant)
+accessor=4gWfwjVykBER5pHvC378BmX3
+explicit_max_ttl    15m
+orphan              true
+policies            [default pam-dba]
+renewable           false
+role                jit
+ttl                 14m59s
+
+---- T-b  ask for 'root' through the jit role  (expect: ERROR, not allowed)
+* token policies (["root"]) must be subset of the role's allowed policies (["default" "pam-dba" "pam-secadmin" "pam-sysadmin"]) or glob policies ([])
+command terminated with exit code 2
+
+---- T-c  ask for 120m  (expect: Vault caps explicit_max_ttl at the role's 30m)
+explicit_max_ttl    2h
+ttl                 29m59s
+
+---- T-d  try to renew a JIT token  (expect: not renewable)
+renewable flag:
+renewable           false
+
+---- T-e  revoke by accessor, then look it up  (expect: ERROR invalid accessor)
+Success! Revoked token (if it existed)
+revoked 4gWfwjVykBER5pHvC378BmX3
+
+command terminated with exit code 2
