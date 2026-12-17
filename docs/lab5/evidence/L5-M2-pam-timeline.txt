@@ -1,0 +1,4 @@
+03:24:18  PAM-0001  pam_request_denied  student02  denied  not_eligible,mfa_required
+03:25:08  PAM-0002  pam_request_denied  student01  denied  mfa_required,duration_exceeds_max
+03:25:23  PAM-0003  pam_request_denied  student01  denied  mfa_required
+03:26:42  PAM-0004  pam_request_denied  student01  denied  mfa_required
