@@ -1,0 +1,17 @@
+[1/6] conote-security joins the Istio mesh (sidecar injection)
+namespace/conote-security not labeled
+[2/6] PAM controller waits for its sidecar before starting
+deployment.apps/pam-controller patched (no change)
+[3/6] network + identity policies
+networkpolicy.networking.k8s.io/default-deny unchanged
+networkpolicy.networking.k8s.io/allow-dns unchanged
+networkpolicy.networking.k8s.io/allow-istiod unchanged
+networkpolicy.networking.k8s.io/vault-ingress unchanged
+networkpolicy.networking.k8s.io/pam-controller-egress unchanged
+networkpolicy.networking.k8s.io/app-egress-vault unchanged
+networkpolicy.networking.k8s.io/gateway-egress-vault unchanged
+networkpolicy.networking.k8s.io/backup-egress-vault unchanged
+authorizationpolicy.security.istio.io/vault-allowed-identities unchanged
+authorizationpolicy.security.istio.io/pam-controller-allow-nothing unchanged
+[4/6] Vault -> kube-apiserver egress (TokenReview), endpoint detected from the cluster
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice

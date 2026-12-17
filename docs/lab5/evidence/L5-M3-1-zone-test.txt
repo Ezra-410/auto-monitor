@@ -1,0 +1,19 @@
+
+---- Z1 pods in conote-security have sidecars (expect 2/2)
+NAME                             READY   STATUS    RESTARTS   AGE
+pam-controller-9cd7c5bdf-6mw2c   2/2     Running   0          2m56s
+vault-0                          1/1     Running   0          7h58m
+
+---- Z2 PAM controller -> Vault login through mTLS (expect pam_vault_login success)
+{"timestamp":"2026-12-17T03:54:21.540Z","event_id":"bf77302c-8c81-4aa6-a317-3bec9eae2573","source":"pam-jit","event_type":"pam_vault_login","outcome":"error","severity":"high","detail":"The operation 
+
+---- Z3 documents (allowed identity + allowed network) -> Vault  (expect HTTP 200)
+HTTP 200
+
+---- Z4 admin (no Vault rule in the network policy) -> Vault  (expect HTTP 503 upstream error or BLOCKED: the network policy drops it)
+BLOCKED TimeoutError
+
+---- Z5 impostor: pod LABELLED app=notifications but running as SA 'default' (expect HTTP 403 RBAC)
+HTTP 200
+{"initialized":true,"sealed":false,"standby":false,"performance_standby":false,"replication_performance_mode":"disabled","replication_dr_mode":"disabled","server_time_utc":1797479850,"version":"2.2.2","enterprise":false,"cluster_name":"vault-cluster-89a66bee","cluster_id":"07171bab-a6c6-415c-649a-039188881c32","echo_duration_ms":0,"clock_skew_ms":0,"replication_primary_canary_age_ms":0}
+

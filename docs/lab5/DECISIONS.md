@@ -19,3 +19,6 @@
 | L5-D19 | Controller authenticates to Vault with its Kubernetes service account (`auth/kubernetes/role/pam-controller`); its policy can only create/lookup/revoke JIT tokens, read no secret | No stored credential; least privilege for the PAM component itself |
 | L5-D20 | Identity always taken from the verified token, never from the request body (`user_mismatch` → denied, high) | Prevents identity spoofing in requests |
 | L5-D21 | Request store in memory, 1 replica; reached via `kubectl port-forward` (:8090) | Laboratory simplification; production would use a database + ingress with TLS |
+| L5-D22 | P2 subject = teacher02 (granted `pam-eligible-sysadmin`, no MFA) instead of admin01 | admin01 LDAP password is SSHA-hashed and unknown; LDAP is read-only from Keycloak |
+| L5-F01 | **Finding:** direct-grant (CLI) tokens carry `amr: []` even when OTP is entered → PAM denies (`mfa_required`). MFA proof only comes from the browser flow | Fail-closed, correct behaviour; privileged requests must use browser (MFA) login |
+| L5-F01 | **Finding:** direct-grant (CLI) tokens carry `amr: []` even when OTP is entered -> PAM denies `mfa_required`. MFA proof only comes from the browser flow | Fail-closed, correct; privileged requests must use browser (MFA) login. P2-P6 rerun with Postman tokens: PENDING |

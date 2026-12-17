@@ -1,0 +1,101 @@
+# Lab 5 M3 - new Co-Note workloads, each with its OWN service account (= its own identity).
+# They run the shared vault-client (ConfigMap) on the Lab 4 image (node + pg already inside).
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: notifications, namespace: conote-app }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: reporting, namespace: conote-app }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: database-backup, namespace: conote-data }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: notifications, namespace: conote-app, labels: { app: notifications } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: notifications } }
+  template:
+    metadata:
+      labels: { app: notifications }
+      annotations: { proxy.istio.io/config: '{"holdApplicationUntilProxyStarts": true}' }
+    spec:
+      serviceAccountName: notifications
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.3
+        imagePullPolicy: IfNotPresent
+        command: ["node", "/app/lab5/vault-client.mjs"]
+        env:
+        - { name: SERVICE_NAME,    value: notifications }
+        - { name: VAULT_ROLE,      value: notifications }
+        - { name: SECRET_PATHS,    value: "secret/data/conote/notifications" }
+        - { name: FORBIDDEN_PATHS, value: "secret/data/conote/documents" }
+        - { name: POD_NAMESPACE,   valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 10m, memory: 48Mi }, limits: { memory: 128Mi } }
+        volumeMounts: [{ name: client, mountPath: /app/lab5, readOnly: true }]
+      volumes: [{ name: client, configMap: { name: vault-client } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: reporting, namespace: conote-app, labels: { app: reporting } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: reporting } }
+  template:
+    metadata:
+      labels: { app: reporting }
+      annotations: { proxy.istio.io/config: '{"holdApplicationUntilProxyStarts": true}' }
+    spec:
+      serviceAccountName: reporting
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.3
+        imagePullPolicy: IfNotPresent
+        command: ["node", "/app/lab5/vault-client.mjs"]
+        env:
+        - { name: SERVICE_NAME,    value: reporting }
+        - { name: VAULT_ROLE,      value: reporting }
+        - { name: DB_ROLE,         value: reporting-ro }
+        - { name: DB_WRITE_TEST,   value: "1" }
+        - { name: FORBIDDEN_PATHS, value: "secret/data/conote/documents" }
+        - { name: POD_NAMESPACE,   valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 10m, memory: 48Mi }, limits: { memory: 128Mi } }
+        volumeMounts: [{ name: client, mountPath: /app/lab5, readOnly: true }]
+      volumes: [{ name: client, configMap: { name: vault-client } }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: database-backup, namespace: conote-data, labels: { app: database-backup } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: database-backup } }
+  template:
+    metadata:
+      labels: { app: database-backup }
+      annotations: { proxy.istio.io/config: '{"holdApplicationUntilProxyStarts": true}' }
+    spec:
+      serviceAccountName: database-backup
+      securityContext: { runAsNonRoot: true, runAsUser: 1000, runAsGroup: 1000 }
+      containers:
+      - name: app
+        image: conote-lab4:0.3
+        imagePullPolicy: IfNotPresent
+        command: ["node", "/app/lab5/vault-client.mjs"]
+        env:
+        - { name: SERVICE_NAME,    value: database-backup }
+        - { name: VAULT_ROLE,      value: database-backup }
+        - { name: DB_ROLE,         value: backup }
+        - { name: FORBIDDEN_PATHS, value: "secret/data/conote/admin/ops" }
+        - { name: POD_NAMESPACE,   valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+        securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+        resources: { requests: { cpu: 10m, memory: 48Mi }, limits: { memory: 128Mi } }
+        volumeMounts: [{ name: client, mountPath: /app/lab5, readOnly: true }]
+      volumes: [{ name: client, configMap: { name: vault-client } }]

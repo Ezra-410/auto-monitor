@@ -18,6 +18,8 @@ spec:
   template:
     metadata:
       labels: { app: pam-controller }
+      annotations:
+        proxy.istio.io/config: '{"holdApplicationUntilProxyStarts": true}'
     spec:
       serviceAccountName: pam-controller
       securityContext:

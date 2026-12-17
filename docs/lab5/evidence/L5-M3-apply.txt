@@ -1,0 +1,95 @@
+[1/5] network + identity rules for the data zone
+networkpolicy.networking.k8s.io/db-from-lab5 created
+networkpolicy.networking.k8s.io/backup-egress-db created
+networkpolicy.networking.k8s.io/reporting-egress-db created
+networkpolicy.networking.k8s.io/vault-egress-db created
+authorizationpolicy.security.istio.io/db-allow-app-only configured
+[2/5] Vault config (policies, k8s roles, KV, database engine)
+[audit]
+[policies]
+  policy api-gateway-service
+  policy backup-service
+  policy developer
+  policy documents-service
+  policy notifications-service
+  policy pam-controller
+  policy pam-dba
+  policy pam-secadmin
+  policy pam-sysadmin
+  policy reporting-service
+  policy security-analyst
+[jit token role]  allowed: pam-sysadmin, pam-dba, pam-secadmin | non-renewable | hard cap 30m
+[kubernetes auth]  (Vault validates pod service-account JWTs with the TokenReview API)
+WARNING! The following warnings were returned from Vault:
+
+  * Role pam-controller does not have an audience configured. While audiences
+  are not required, consider specifying one if your use case would benefit
+  from additional JWT claim verification.
+
+  role pam-controller
+[lab secrets - disposable values]
+[M3 service identities: one Kubernetes-auth role per service account]
+WARNING! The following warnings were returned from Vault:
+
+  * Role documents does not have an audience configured. While audiences are
+  not required, consider specifying one if your use case would benefit from
+  additional JWT claim verification.
+
+  role documents -> sa conote-app/documents -> policy documents-service
+WARNING! The following warnings were returned from Vault:
+
+  * Role notifications does not have an audience configured. While audiences
+  are not required, consider specifying one if your use case would benefit
+  from additional JWT claim verification.
+
+  role notifications -> sa conote-app/notifications -> policy notifications-service
+WARNING! The following warnings were returned from Vault:
+
+  * Role reporting does not have an audience configured. While audiences are
+  not required, consider specifying one if your use case would benefit from
+  additional JWT claim verification.
+
+  role reporting -> sa conote-app/reporting -> policy reporting-service
+WARNING! The following warnings were returned from Vault:
+
+  * Role database-backup does not have an audience configured. While audiences
+  are not required, consider specifying one if your use case would benefit
+  from additional JWT claim verification.
+
+  role database-backup -> sa conote-data/database-backup -> policy backup-service
+WARNING! The following warnings were returned from Vault:
+
+  * Role api-gateway does not have an audience configured. While audiences are
+  not required, consider specifying one if your use case would benefit from
+  additional JWT claim verification.
+
+  role api-gateway -> sa conote-gateway/api-gateway -> policy api-gateway-service
+[M3 per-service KV secrets - disposable lab values]
+  secret/conote/{documents,notifications,api-gateway}
+[M3 database secrets engine -> dynamic, short-lived PostgreSQL users]
+  connection conote (superuser password passed via stdin, never printed)
+  db role documents-rw (ttl 15m, max 1h)
+  db role reporting-ro (ttl 10m, max 30m)
+  db role backup (ttl 10m, max 30m)
+  db role dba (ttl 15m, max 15m)
+bootstrap OK
+[3/5] vault-client ConfigMap in conote-app + conote-data
+configmap/vault-client created
+configmap/vault-client created
+[4/5] workloads notifications, reporting, database-backup
+serviceaccount/notifications created
+serviceaccount/reporting created
+serviceaccount/database-backup created
+deployment.apps/notifications created
+deployment.apps/reporting created
+deployment.apps/database-backup created
+Waiting for deployment "notifications" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "notifications" rollout to finish: 0 of 1 updated replicas are available...
+deployment "notifications" successfully rolled out
+deployment "reporting" successfully rolled out
+deployment "database-backup" successfully rolled out
+[5/5] service accounts per zone
+[conote-gateway] api-gateway 
+[conote-app] admin documents notifications opa reporting 
+[conote-data] database-backup db 
+[conote-security] pam-controller vault 
