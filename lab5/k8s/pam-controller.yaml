@@ -1,0 +1,65 @@
+# Lab 5 - PAM / JIT controller (conote-security zone)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pam-controller
+  namespace: conote-security
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pam-controller
+  namespace: conote-security
+  labels: { app: pam-controller }
+spec:
+  replicas: 1            # request store is in memory (lab) -> must stay 1
+  selector:
+    matchLabels: { app: pam-controller }
+  template:
+    metadata:
+      labels: { app: pam-controller }
+    spec:
+      serviceAccountName: pam-controller
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: pam-controller
+          image: conote-lab5-pam:0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          env:
+            - { name: OIDC_ISSUER,    value: "https://keycloak.conote.local:8543/realms/conote" }
+            - { name: OIDC_AUDIENCE,  value: "conote-api" }
+            - { name: VAULT_ADDR,     value: "http://vault.conote-security.svc.cluster.local:8200" }
+            - { name: VAULT_K8S_ROLE, value: "pam-controller" }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          resources:
+            requests: { cpu: 20m, memory: 48Mi }
+            limits:   { memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: jwks,   mountPath: /etc/conote, readOnly: true }
+            - { name: policy, mountPath: /etc/pam,    readOnly: true }
+      volumes:
+        - name: jwks
+          configMap: { name: keycloak-jwks }
+        - name: policy
+          configMap: { name: jit-policy }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pam-controller
+  namespace: conote-security
+spec:
+  selector: { app: pam-controller }
+  ports:
+    - { name: http, port: 8080, targetPort: http }

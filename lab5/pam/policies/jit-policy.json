@@ -1,0 +1,34 @@
+{
+  "_comment": "Lab 5 JIT policy - durations are laboratory limits (handout 4.2). Edit here, redeploy ConfigMap.",
+  "mfa_amr_values": ["otp", "hwk"],
+  "approver_role": "pam-approver",
+  "analyst_role": "conote-security-analyst",
+  "approval_valid_minutes": 10,
+  "pending_timeout_minutes": 30,
+  "roles": {
+    "sysadmin": {
+      "label": "System Administrator",
+      "eligible_role": "pam-eligible-sysadmin",
+      "vault_policy": "pam-sysadmin",
+      "max_minutes": 30,
+      "approval_required": false,
+      "targets": { "conote-infrastructure": ["infra_admin", "read_admin_secret"] }
+    },
+    "dba": {
+      "label": "Database Administrator",
+      "eligible_role": "pam-eligible-dba",
+      "vault_policy": "pam-dba",
+      "max_minutes": 15,
+      "approval_required": true,
+      "targets": { "production-database": ["database_admin"] }
+    },
+    "secadmin": {
+      "label": "Security Administrator",
+      "eligible_role": "pam-eligible-secadmin",
+      "vault_policy": "pam-secadmin",
+      "max_minutes": 20,
+      "approval_required": true,
+      "targets": { "vault-config": ["security_config_review"] }
+    }
+  }
+}

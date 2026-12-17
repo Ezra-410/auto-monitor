@@ -13,3 +13,9 @@
 | L5-D09 | SPIFFE trust domain `conote.local` | Handout §6.2 examples |
 | L5-D10 | Approval: DBA + SecAdmin need a pam-approver (not self); SysAdmin auto-approved but MFA + TTL + logged | "Requires approval for sensitive operations" (handout §4.5) |
 | L5-D11 | `conote-admin` stays as a role but its permanent assignment to student01 is removed in M2 | "Administrative privileges are not permanently assigned" (handout §1.4) |
+| L5-D16 | Custom PAM/JIT controller (Node 22, express 5, jose 6) in `conote-security`, image `conote-lab5-pam:0.1` | Handout §4.4: a separate PAM workflow handles requests/approval/lifecycle; Vault only issues credentials |
+| L5-D17 | JIT rules are data (`lab5/pam/policies/jit-policy.json` → ConfigMap): target→role mapping, eligibility, MFA (amr otp/hwk), max duration, approval | Policy reviewable in Git, changeable without code changes |
+| L5-D18 | Requests exceeding the role maximum are **rejected**, never silently shortened; Vault `jit` role caps at 30m as a second barrier | "Cannot extend privileges by modifying the duration" (handout §4.5); defence in depth |
+| L5-D19 | Controller authenticates to Vault with its Kubernetes service account (`auth/kubernetes/role/pam-controller`); its policy can only create/lookup/revoke JIT tokens, read no secret | No stored credential; least privilege for the PAM component itself |
+| L5-D20 | Identity always taken from the verified token, never from the request body (`user_mismatch` → denied, high) | Prevents identity spoofing in requests |
+| L5-D21 | Request store in memory, 1 replica; reached via `kubectl port-forward` (:8090) | Laboratory simplification; production would use a database + ingress with TLS |
