@@ -1,0 +1,6 @@
+{ "id": "DET-08", "name": "Unusual administrative activity / abnormal privilege elevation",
+  "severity": "critical", "response": "Generate privileged activity alert",
+  "kql": "event_type:privilege_assignment and privileged_change:true",
+  "match": { "event_type": ["privilege_assignment"], "privileged_change": [true] },
+  "group_by": "resource", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1098 Account Manipulation" }

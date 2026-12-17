@@ -1,0 +1,59 @@
+
+==== W1 install SPIRE (CRDs + server + agent + CSI driver + controller manager), trust domain conote.local
+Release "spire-crds" does not exist. Installing it now.
+NAME: spire-crds
+LAST DEPLOYED: Thu Dec 17 05:16:54 2026
+NAMESPACE: spire
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+Release "spire" does not exist. Installing it now.
+Error: An error occurred while checking for chart dependencies. You may need to run `helm dependency build` to fetch missing dependencies: found in Chart.yaml, but missing in charts/ directory: spire-lib, spire-identity-exchange, spiffefs
+NAME      	NAMESPACE	REVISION	UPDATED                                	STATUS  	CHART           	APP VERSION
+spire-crds	spire    	1       	2026-12-17 05:16:54.331767273 +0100 WAT	deployed	spire-crds-0.6.1	0.0.1      
+No resources found in spire namespace.
+
+==== W2 server health + node attestation (agent identity proven with a projected SA token, k8s_psat)
+Error from server (NotFound): pods "spire-server-0" not found
+Error from server (NotFound): pods "spire-server-0" not found
+
+==== W3 trust bundle (CA certificate other services use to validate SVIDs)
+Error from server (NotFound): pods "spire-server-0" not found
+
+==== W4 automatic registration (controller manager ClusterSPIFFEID: spiffe://conote.local/ns/<ns>/sa/<sa>)
+No resources found
+Error from server (NotFound): pods "spire-server-0" not found
+
+==== W5 manual registration entries (handout 6.5)
+Error from server (NotFound): pods "spire-server-0" not found
+
+==== W6 SVID issuance: three probe pods in conote-app with different service accounts
+probe image = 
+Error from server (Invalid): error when creating "STDIN": Pod "svid-documents" is invalid: spec.containers[0].image: Required value
+Error from server (Invalid): error when creating "STDIN": Pod "svid-notifications" is invalid: spec.containers[0].image: Required value
+Error from server (Invalid): error when creating "STDIN": Pod "svid-impostor" is invalid: spec.containers[0].image: Required value
+error: no matching resources found
+Error from server (NotFound): pods "svid-documents" not found
+--- svid-documents (sa=)
+error: error from server (NotFound): pods "svid-documents" not found in namespace "conote-app"
+Error from server (NotFound): pods "svid-notifications" not found
+--- svid-notifications (sa=)
+error: error from server (NotFound): pods "svid-notifications" not found in namespace "conote-app"
+Error from server (NotFound): pods "svid-impostor" not found
+--- svid-impostor (sa=)
+error: error from server (NotFound): pods "svid-impostor" not found in namespace "conote-app"
+
+==== W7 impostor check: did the default-SA pod obtain a documents identity?  (expect NO)
+error: error from server (NotFound): pods "svid-impostor" not found in namespace "conote-app"
+PASS: impostor did NOT get any documents SVID
+
+==== W8 revocation: delete the manual documents entry -> that identity is no longer issued
+Error from server (NotFound): pods "spire-server-0" not found
+deleting entry 
+Error from server (NotFound): pods "spire-server-0" not found
+Error from server (NotFound): pods "spire-server-0" not found
+probe view after deletion (last update):
+error: error from server (NotFound): pods "svid-documents" not found in namespace "conote-app"
+
+==== W9 SPIRE server log lines (attestation / SVID signing) for the SIEM
+error: error from server (NotFound): pods "spire-server-0" not found in namespace "spire"

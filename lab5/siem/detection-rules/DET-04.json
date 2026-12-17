@@ -1,0 +1,6 @@
+{ "id": "DET-04", "name": "Repeated privileged access requests outside approved conditions",
+  "severity": "medium", "response": "Generate suspicious privilege activity alert",
+  "kql": "event_type:(pam_request_denied or pam_approval_rejected or pam_activation_denied)",
+  "match": { "event_type": ["pam_request_denied", "pam_approval_rejected", "pam_activation_denied"] },
+  "group_by": "identity.id", "threshold": 3, "window_minutes": 30,
+  "mitre": "T1548 Abuse Elevation Control Mechanism" }

@@ -1,0 +1,6 @@
+{ "id": "DET-01", "name": "Credential attack - repeated authentication failures",
+  "severity": "high", "response": "Generate credential attack alert",
+  "kql": "event_type:authentication_failure",
+  "match": { "event_type": ["authentication_failure"] },
+  "group_by": "identity.id", "threshold": 5, "window_minutes": 10,
+  "mitre": "T1110.004 Credential Stuffing" }

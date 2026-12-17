@@ -1,0 +1,51 @@
+# Lab 5 M4 - probe pods: run the SPIRE agent CLI as a WORKLOAD and print the SVIDs it receives.
+# Same namespace, different service accounts -> each must get ONLY its own identity.
+# IMAGE is replaced by the deployed spire-agent image at apply time.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: svid-documents
+  namespace: conote-app
+  labels: { purpose: lab5-svid-probe, sidecar.istio.io/inject: "false" }
+spec:
+  serviceAccountName: documents
+  restartPolicy: Never
+  containers:
+  - name: probe
+    image: IMAGE
+    args: ["api", "watch", "-socketPath", "/spiffe-workload-api/spire-agent.sock"]
+    volumeMounts: [{ name: spiffe, mountPath: /spiffe-workload-api, readOnly: true }]
+  volumes: [{ name: spiffe, csi: { driver: "csi.spiffe.io", readOnly: true } }]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: svid-notifications
+  namespace: conote-app
+  labels: { purpose: lab5-svid-probe, sidecar.istio.io/inject: "false" }
+spec:
+  serviceAccountName: notifications
+  restartPolicy: Never
+  containers:
+  - name: probe
+    image: IMAGE
+    args: ["api", "watch", "-socketPath", "/spiffe-workload-api/spire-agent.sock"]
+    volumeMounts: [{ name: spiffe, mountPath: /spiffe-workload-api, readOnly: true }]
+  volumes: [{ name: spiffe, csi: { driver: "csi.spiffe.io", readOnly: true } }]
+---
+# impostor: same namespace, generic service account -> must NOT receive documents' identity
+apiVersion: v1
+kind: Pod
+metadata:
+  name: svid-impostor
+  namespace: conote-app
+  labels: { purpose: lab5-svid-probe, sidecar.istio.io/inject: "false", app: documents }
+spec:
+  serviceAccountName: default
+  restartPolicy: Never
+  containers:
+  - name: probe
+    image: IMAGE
+    args: ["api", "watch", "-socketPath", "/spiffe-workload-api/spire-agent.sock"]
+    volumeMounts: [{ name: spiffe, mountPath: /spiffe-workload-api, readOnly: true }]
+  volumes: [{ name: spiffe, csi: { driver: "csi.spiffe.io", readOnly: true } }]

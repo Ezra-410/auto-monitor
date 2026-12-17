@@ -1,0 +1,7 @@
+# Lab 5 M4 - SPIRE (helm-charts-hardened). Laboratory configuration.
+global:
+  spire:
+    clusterName: conote
+    trustDomain: conote.local
+spiffe-oidc-discovery-provider:
+  enabled: false          # not needed (no external JWT-SVID consumers); saves RAM

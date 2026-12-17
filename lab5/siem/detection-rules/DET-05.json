@@ -1,0 +1,6 @@
+{ "id": "DET-05", "name": "Workload identity attestation failure",
+  "severity": "high", "response": "Generate workload identity alert",
+  "kql": "event_type:spire_attestation_failure",
+  "match": { "event_type": ["spire_attestation_failure"] },
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1036 Masquerading (workload impersonation)" }

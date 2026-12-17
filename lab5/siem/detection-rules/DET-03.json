@@ -1,0 +1,7 @@
+{ "id": "DET-03", "name": "Secret accessed by an unauthorized identity",
+  "severity": "high", "response": "Generate secrets access alert",
+  "kql": "event_type:vault_access_denied or (source:conote-* and event_type:vault_secret_read and outcome:denied)",
+  "any": [ { "event_type": ["vault_access_denied"] },
+           { "event_type": ["vault_secret_read"], "outcome": ["denied"] } ],
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1552 Unsecured Credentials / T1078.004" }

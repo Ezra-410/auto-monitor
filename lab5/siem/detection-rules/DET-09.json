@@ -1,0 +1,6 @@
+{ "id": "DET-09", "name": "Golden Ticket indicator - anomalous Kerberos TGT",
+  "severity": "critical", "response": "Generate domain trust compromise alert",
+  "kql": "event_type:kerberos_ticket_anomaly and ticket_type:TGT",
+  "match": { "event_type": ["kerberos_ticket_anomaly"], "ticket_type": ["TGT"] },
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1558.001 Golden Ticket" }

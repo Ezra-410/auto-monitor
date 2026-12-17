@@ -1,0 +1,7 @@
+{ "id": "DET-07", "name": "Suspicious OAuth consent / excessive application permissions",
+  "severity": "high", "response": "Generate OAuth security alert",
+  "kql": "event_type:oauth_consent_granted and (requested_scopes:offline_access or resource:untrusted-*)",
+  "any": [ { "event_type": ["oauth_consent_granted"], "requested_scopes": ["offline_access"] },
+           { "event_type": ["oauth_consent_granted"], "resource_prefix": "untrusted-" } ],
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1528 Steal Application Access Token (consent phishing)" }

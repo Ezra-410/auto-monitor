@@ -1,0 +1,6 @@
+{ "id": "DET-06", "name": "Unexpected SVID issuance or workload identity misuse",
+  "severity": "high", "response": "Generate workload identity investigation alert",
+  "kql": "event_type:(svid_unexpected_issuance or workload_identity_misuse)",
+  "match": { "event_type": ["svid_unexpected_issuance", "workload_identity_misuse"] },
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1550 Use Alternate Authentication Material" }

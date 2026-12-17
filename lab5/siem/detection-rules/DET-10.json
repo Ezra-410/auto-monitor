@@ -1,0 +1,6 @@
+{ "id": "DET-10", "name": "Silver Ticket indicator - service ticket used in unexpected context",
+  "severity": "high", "response": "Generate service identity alert",
+  "kql": "event_type:kerberos_service_ticket_anomaly",
+  "match": { "event_type": ["kerberos_service_ticket_anomaly"] },
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1558.002 Silver Ticket" }

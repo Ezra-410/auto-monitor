@@ -1,0 +1,9 @@
+{ "id": "DET-02", "name": "Privileged access granted without a valid approval record",
+  "severity": "critical", "response": "Generate critical PAM alert",
+  "kql": "(event_type:vault_token_created and original.path:auth/token/create/jit and not identity.id:*pam-controller) or (event_type:pam_privilege_granted and privileged_role:(dba or secadmin) and not approval_id:*)",
+  "any": [
+    { "event_type": ["vault_token_created"], "resource": ["auth/token/create/jit"], "not": { "identity.id": ["system:serviceaccount:conote-security:pam-controller"] } },
+    { "event_type": ["pam_privilege_granted"], "privileged_role": ["dba", "secadmin"], "missing": ["approval_id"] }
+  ],
+  "group_by": "identity.id", "threshold": 1, "window_minutes": 1440,
+  "mitre": "T1078.003 Valid Accounts / T1548 Abuse Elevation Control" }

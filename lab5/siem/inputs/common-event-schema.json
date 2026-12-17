@@ -1,0 +1,25 @@
+{
+  "_comment": "Lab 5 common identity event schema (handout 7.4). Every source is normalized to this; the original record is kept in 'original' and its id in 'raw_id'.",
+  "mappings": {
+    "properties": {
+      "timestamp":  { "type": "date" },
+      "event_id":   { "type": "keyword" },
+      "event_type": { "type": "keyword" },
+      "source":     { "type": "keyword" },
+      "identity": { "properties": {
+        "id": { "type": "keyword" }, "type": { "type": "keyword" }, "role": { "type": "keyword" } } },
+      "resource":   { "type": "keyword" },
+      "operation":  { "type": "keyword" },
+      "source_ip":  { "type": "keyword" },
+      "outcome":    { "type": "keyword" },
+      "severity":   { "type": "keyword" },
+      "reasons":    { "type": "keyword" },
+      "request_id": { "type": "keyword" },
+      "approval_id":{ "type": "keyword" },
+      "privileged_role": { "type": "keyword" },
+      "scenario":   { "type": "keyword" },
+      "raw_id":     { "type": "keyword" },
+      "original":   { "type": "object", "enabled": false }
+    }
+  }
+}
